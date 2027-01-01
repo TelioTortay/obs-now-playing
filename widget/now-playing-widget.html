@@ -271,17 +271,22 @@
         
         const newCover = mediaInfo.cover_url || '';
         if (newCover !== last_cover) {
-            if (newCover && last_cover) {
+            const showCover = () => {
+                if (last_cover !== newCover) return; // a newer cover came in
                 coverElement.style.backgroundImage = `url(${newCover})`;
+                coverElement.style.opacity = '1';
+            };
+            if (newCover && last_cover) {
+                const img = new Image();
+                img.onload = img.onerror = showCover;
+                img.src = newCover;
             } else {
                 coverElement.style.opacity = '0';
                 setTimeout(() => {
+                    if (last_cover !== newCover) return;
                     coverElement.style.backgroundImage = 'none';
                     if (newCover) {
-                        setTimeout(() => {
-                            coverElement.style.backgroundImage = `url(${newCover})`;
-                            coverElement.style.opacity = '1';
-                        }, 100);
+                        setTimeout(showCover, 100);
                     } else {
                         coverElement.style.opacity = '1';
                     }
